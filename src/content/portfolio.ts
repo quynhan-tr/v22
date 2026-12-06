@@ -46,20 +46,26 @@ export const portfolio = {
   ],
   experiences: [
     {
+      company: "Amazon Web Services",
+      position: "Incoming Software Engineer Intern @ Route53",
+      logo: "/images/companies/aws.svg",
+      technologies: [],
+    },
+    {
       company: "Verkada",
-      position: "Inc. Software Engineer Intern @ Core Command team",
+      position: "Incoming Software Engineer Intern @ Core Command",
       logo: "/images/companies/verkada.svg",
       technologies: [],
     },
     {
       company: "Carta",
-      position: "Software Engineer Intern",
+      position: "Software Engineer Intern @ Investor Experience",
       logo: "/images/companies/carta.svg",
       technologies: ["backend", "data pipelines", "distributed systems"],
     },
     {
       company: "Propel Holdings",
-      position: "Software Engineer Intern",
+      position: "Software Engineer Intern @ Loan Management Systems",
       logo: "/images/companies/propel.svg",
       technologies: ["backend", "API development", "query optimization", "testing"],
     },

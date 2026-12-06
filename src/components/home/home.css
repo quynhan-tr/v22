@@ -122,9 +122,11 @@
   padding-bottom: 0;
 }
 
+/* As tall as the company name plus position line, so each logo centers
+   between the two rather than on the name alone. */
 .company-mark {
   width: 66px;
-  height: 40px;
+  height: 57px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -162,19 +164,21 @@
   margin-top: 6px;
 }
 
+/* A quiet run of text rather than chips, so rows without technologies
+   don't read as missing something. */
 .technology-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 12px;
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+  opacity: 0.8;
 }
 
-.technology-list li {
-  font-size: 12px;
-  line-height: 1.5;
-  padding: 3px 8px;
-  border: 1px solid var(--rule);
-  border-radius: 4px;
+.technology-list li + li::before {
+  content: "·";
+  margin: 0 7px;
 }
 
 .section-heading {
@@ -206,12 +210,12 @@
 @media (min-width: 1001px) {
   .experience-intro {
     position: relative;
-    left: -28px;
+    left: -60px;
   }
 
   .experience-history {
     position: relative;
-    left: 20px;
+    left: 4px;
   }
 }
 
@@ -252,7 +256,7 @@
 
   .company-mark {
     width: 58px;
-    height: 34px;
+    height: 53px;
   }
 
   .company-logo {
