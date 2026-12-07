@@ -196,6 +196,12 @@
   color: var(--ink);
   border: 1px solid var(--rule);
   background: var(--paper);
+  /* Tall popups still scroll; the bar just isn't drawn over the paper. */
+  scrollbar-width: none;
+}
+
+.project-dialog::-webkit-scrollbar {
+  display: none;
 }
 
 .project-dialog::backdrop {

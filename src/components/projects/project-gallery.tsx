@@ -59,12 +59,19 @@ function canMorph() {
 function PopupPreview({ project }: { project: PortfolioProject }) {
   const image = useRef<HTMLImageElement>(null);
   const [status, setStatus] = useState<"loading" | "loaded" | "error">("loading");
+  // The frame takes the picture's own shape, so no bars show around it.
+  const [ratio, setRatio] = useState<string>();
+
+  function showImage(img: HTMLImageElement) {
+    setRatio(`${img.naturalWidth} / ${img.naturalHeight}`);
+    setStatus("loaded");
+  }
 
   // A decoded image is complete on mount; show it in the same commit so the
   // view transition snapshot captures it.
   useLayoutEffect(() => {
     if (image.current?.complete && image.current.naturalWidth > 0) {
-      setStatus("loaded");
+      showImage(image.current);
     }
   }, []);
 
@@ -72,6 +79,7 @@ function PopupPreview({ project }: { project: PortfolioProject }) {
     <span
       className="project-preview project-preview-large"
       aria-busy={status === "loading"}
+      style={ratio ? { aspectRatio: ratio } : undefined}
     >
       {status !== "loaded" && (
         <span className="project-image-placeholder" role="status">
@@ -86,7 +94,7 @@ function PopupPreview({ project }: { project: PortfolioProject }) {
         sizes={popupImageSizes}
         loading="eager"
         style={{ opacity: status === "loaded" ? 1 : 0 }}
-        onLoad={() => setStatus("loaded")}
+        onLoad={(event) => showImage(event.currentTarget)}
         onError={() => setStatus("error")}
       />
     </span>
