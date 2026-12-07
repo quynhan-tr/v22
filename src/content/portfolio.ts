@@ -82,6 +82,7 @@ export const portfolio = {
       position: "swe intern",
       term: "fall 2025",
       logo: "/images/companies/propel.svg",
+      logoScale: 1,
       technologies: ["backend", "API development", "query optimization", "testing"],
     },
   ],
