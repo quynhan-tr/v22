@@ -50,23 +50,40 @@ export function ExperienceSection() {
                   style={{
                     maskImage: `url("${experience.logo}")`,
                     WebkitMaskImage: `url("${experience.logo}")`,
+                    scale: experience.logoScale,
                   }}
                 />
               </div>
               <div className="experience-details">
                 <div className="company-heading">
-                  <h3>{experience.company}</h3>
+                  <h3>
+                    {experience.company}
+                    <span className="experience-team">
+                      <span className="experience-separator" aria-hidden="true">
+                        |
+                      </span>
+                      {experience.team}
+                    </span>
+                  </h3>
                 </div>
-                <p className="experience-position">{experience.position}</p>
+                <p className="experience-position">
+                  {experience.position}
+                  <span className="experience-separator" aria-hidden="true">
+                    ·
+                  </span>
+                  {experience.term}
+                </p>
                 {experience.technologies.length > 0 && (
-                  <ul
-                    className="technology-list"
-                    aria-label={`Technologies used at ${experience.company}`}
-                  >
-                    {experience.technologies.map((technology) => (
-                      <li key={technology}>{technology}</li>
-                    ))}
-                  </ul>
+                  <div className="technology-reveal">
+                    <ul
+                      className="technology-list"
+                      aria-label={`Technologies used at ${experience.company}`}
+                    >
+                      {experience.technologies.map((technology) => (
+                        <li key={technology}>{technology}</li>
+                      ))}
+                    </ul>
+                  </div>
                 )}
               </div>
             </li>

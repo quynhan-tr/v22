@@ -8,7 +8,7 @@
 }
 
 .hero-copy {
-  padding: 12px 0 25px 56px;
+  padding: 12px 0 25px 76px;
 }
 
 .hero-copy .eyebrow {
@@ -39,8 +39,8 @@
 }
 
 .school-mark {
-  width: 1.4em;
-  height: 1.65em;
+  width: 1.2em;
+  height: 1.4em;
   flex: 0 0 auto;
   margin-block: -0.35em;
   background: var(--ink);
@@ -76,7 +76,7 @@
     minmax(0, 1.2fr);
   gap: 54px;
   align-items: start;
-  padding: 78px 0 82px;
+  padding: 78px 0 90px;
 }
 
 .experience-history {
@@ -122,11 +122,11 @@
   padding-bottom: 0;
 }
 
-/* As tall as the company name plus position line, so each logo centers
-   between the two rather than on the name alone. */
+/* As tall as the title plus the position line, so each logo centers
+   between the two. */
 .company-mark {
   width: 66px;
-  height: 57px;
+  height: 54px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -151,12 +151,14 @@
 
 .company-heading h3 {
   font-family: var(--font-serif-display), Georgia, serif;
-  font-size: 25px;
+  font-size: 23px;
   font-weight: 400;
   line-height: 1.2;
   margin: 0;
 }
 
+/* A quiet run of text rather than chips, so rows without technologies
+   don't read as missing something. */
 .experience-position {
   font-size: 13px;
   line-height: 1.6;
@@ -164,21 +166,41 @@
   margin-top: 6px;
 }
 
-/* A quiet run of text rather than chips, so rows without technologies
-   don't read as missing something. */
 .technology-list {
-  display: flex;
-  flex-wrap: wrap;
-  margin-top: 2px;
+  padding-top: 2px;
   font-size: 12px;
-  line-height: 1.6;
+  line-height: 19px;
   color: var(--muted);
   opacity: 0.8;
 }
 
-.technology-list li + li::before {
-  content: "·";
-  margin: 0 7px;
+/* The team rides along in the title, set like the position line below it. */
+.experience-team {
+  font-family: var(--font-sans-body), sans-serif;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.experience-separator {
+  margin: 0 8px;
+  opacity: 0.5;
+}
+
+.experience-position .experience-separator {
+  margin: 0 5px;
+  opacity: 0.85;
+}
+
+/* Inline items whose dot trails them, so a wrapped line never starts
+   with a separator. */
+.technology-list li {
+  display: inline;
+  white-space: nowrap;
+}
+
+.technology-list li:not(:last-child)::after {
+  content: "\00a0\00a0·\00a0 ";
+  white-space: normal;
 }
 
 .section-heading {
@@ -210,12 +232,12 @@
 @media (min-width: 1001px) {
   .experience-intro {
     position: relative;
-    left: -60px;
+    left: -44px;
   }
 
   .experience-history {
     position: relative;
-    left: 4px;
+    left: 36px;
   }
 }
 
@@ -256,7 +278,7 @@
 
   .company-mark {
     width: 58px;
-    height: 53px;
+    height: 52px;
   }
 
   .company-logo {
@@ -265,7 +287,7 @@
   }
 
   .company-heading h3 {
-    font-size: 22px;
+    font-size: 21px;
   }
 }
 
@@ -349,9 +371,69 @@
 .hero-copy > :nth-child(3) { animation-delay: 310ms; }
 .hero-copy > :nth-child(4) { animation-delay: 390ms; }
 
+/* Where hovering is possible, each row's technologies open on hover. The
+   list keeps one line of room at its foot and hands it to the open row, so
+   the section's height never changes. Touch screens show them all. */
+@media (hover: hover) {
+  /* Nothing here changes layout. The open line is laid over the space under
+     its row, and the rows after it slide down with a transform into one
+     line of room kept at the foot of the list, so the section's height is
+     fixed no matter how the pointer moves. */
+  .experience-list {
+    --technology-line: 21px; /* 2px padding + one 19px line */
+    --technology-reveal: 0.4s ease-in-out;
+    padding-bottom: var(--technology-line);
+  }
+
+  /* The list's reserved line already sits at the section's foot, so take it
+     out of the padding to keep the space below the last row equal to the
+     space above the first. */
+  .about {
+    padding-bottom: calc(90px - 21px);
+  }
+
+  .experience-details {
+    position: relative;
+  }
+
+  .technology-reveal {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    pointer-events: none;
+  }
+
+  .technology-reveal > .technology-list {
+    opacity: 0;
+    transform: translateY(-4px);
+    transition:
+      opacity var(--technology-reveal),
+      transform var(--technology-reveal);
+  }
+
+  .experience-entry:hover .technology-reveal > .technology-list {
+    opacity: 0.8;
+    transform: none;
+  }
+
+  .experience-entry > * {
+    transition: transform var(--technology-reveal);
+  }
+
+  .experience-entry:has(.technology-reveal):hover ~ .experience-entry > * {
+    transform: translateY(var(--technology-line));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hero .portrait,
   .hero-copy > * {
     animation: none;
+  }
+
+  .experience-entry > *,
+  .technology-reveal > .technology-list {
+    transition: none;
   }
 }

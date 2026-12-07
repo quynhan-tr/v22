@@ -2,8 +2,12 @@ export type ProjectFrameStyle = "stamp" | "record" | "note" | "photo";
 
 type Experience = {
   company: string;
+  team: string;
   position: string;
+  term: string;
   logo: string;
+  /** Optical size tweak for logos that read too big or small; 1 = as drawn. */
+  logoScale?: number;
   technologies: readonly string[];
 };
 
@@ -47,25 +51,36 @@ export const portfolio = {
   experiences: [
     {
       company: "Amazon Web Services",
-      position: "Incoming Software Engineer Intern @ Route53",
+      team: "Route53",
+      position: "swe intern",
+      term: "summer 2027",
       logo: "/images/companies/aws.svg",
-      technologies: [],
+      logoScale: 0.9,
+      technologies: ["backend", "networking"],
     },
     {
       company: "Verkada",
-      position: "Incoming Software Engineer Intern @ Core Command",
+      team: "Core Command",
+      position: "swe intern",
+      term: "winter 2027",
       logo: "/images/companies/verkada.svg",
-      technologies: [],
+      logoScale: 1.12,
+      technologies: ["backend", "distributed systems"],
     },
     {
       company: "Carta",
-      position: "Software Engineer Intern @ Investor Experience",
+      team: "Investor Experience",
+      position: "swe intern",
+      term: "summer 2026",
       logo: "/images/companies/carta.svg",
+      logoScale: 0.9,
       technologies: ["backend", "data pipelines", "distributed systems"],
     },
     {
       company: "Propel Holdings",
-      position: "Software Engineer Intern @ Loan Management Systems",
+      team: "Admin Management",
+      position: "swe intern",
+      term: "fall 2025",
       logo: "/images/companies/propel.svg",
       technologies: ["backend", "API development", "query optimization", "testing"],
     },
