@@ -28,9 +28,13 @@ function preloadProjectImage(project: PortfolioProject) {
   });
 }
 
-// Fetches and decodes the popup image so the open morph lands on the real
-// picture rather than the loading placeholder. Capped so a slow network never
-// holds the click hostage.
+function decodeImage(image: HTMLImageElement) {
+  return image.decode().catch(() => {});
+}
+
+// Gives the full-size popup image a brief head start so the open morph usually
+// lands on it. The popup always has the card's picture underneath, so a slow
+// network only costs sharpness, never the wrong image.
 function loadProjectImage(project: PortfolioProject) {
   const { props } = getImageProps({
     src: project.image,
@@ -44,8 +48,8 @@ function loadProjectImage(project: PortfolioProject) {
   image.src = props.src;
 
   return Promise.race([
-    image.decode().catch(() => {}),
-    new Promise((resolve) => setTimeout(resolve, 250)),
+    decodeImage(image),
+    new Promise((resolve) => setTimeout(resolve, 120)),
   ]);
 }
 
@@ -56,22 +60,21 @@ function canMorph() {
   );
 }
 
-function PopupPreview({ project }: { project: PortfolioProject }) {
+function PopupPreview({
+  project,
+  fallback,
+}: {
+  project: PortfolioProject;
+  fallback?: string;
+}) {
   const image = useRef<HTMLImageElement>(null);
   const [status, setStatus] = useState<"loading" | "loaded" | "error">("loading");
-  // The frame takes the picture's own shape, so no bars show around it.
-  const [ratio, setRatio] = useState<string>();
-
-  function showImage(img: HTMLImageElement) {
-    setRatio(`${img.naturalWidth} / ${img.naturalHeight}`);
-    setStatus("loaded");
-  }
 
   // A decoded image is complete on mount; show it in the same commit so the
   // view transition snapshot captures it.
   useLayoutEffect(() => {
     if (image.current?.complete && image.current.naturalWidth > 0) {
-      showImage(image.current);
+      setStatus("loaded");
     }
   }, []);
 
@@ -79,9 +82,16 @@ function PopupPreview({ project }: { project: PortfolioProject }) {
     <span
       className="project-preview project-preview-large"
       aria-busy={status === "loading"}
-      style={ratio ? { aspectRatio: ratio } : undefined}
+      // The frame takes the picture's own shape from the start, so no bars
+      // show around it and nothing resizes when the full size arrives.
+      style={{ aspectRatio: `${project.image.width} / ${project.image.height}` }}
     >
-      {status !== "loaded" && (
+      {fallback && (
+        // The card's already-decoded picture, shown until the full size arrives.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img className="project-image-fallback" src={fallback} alt="" />
+      )}
+      {status !== "loaded" && !fallback && (
         <span className="project-image-placeholder" role="status">
           {status === "error" ? "Image unavailable" : "Loading image…"}
         </span>
@@ -94,7 +104,7 @@ function PopupPreview({ project }: { project: PortfolioProject }) {
         sizes={popupImageSizes}
         loading="eager"
         style={{ opacity: status === "loaded" ? 1 : 0 }}
-        onLoad={(event) => showImage(event.currentTarget)}
+        onLoad={() => setStatus("loaded")}
         onError={() => setStatus("error")}
       />
     </span>
@@ -156,6 +166,7 @@ function ProjectPreview({
             alt={project.alt}
             fill
             sizes="(max-width: 700px) 75vw, (max-width: 1260px) 26vw, 320px"
+            placeholder="blur"
           />
         </span>
         <span className="project-paper-caption" aria-hidden="true">
@@ -240,14 +251,22 @@ function PopupDescription({ description }: { description: string }) {
 
 export function ProjectGallery() {
   const dialog = useRef<HTMLDialogElement>(null);
-  const [selected, setSelected] = useState<PortfolioProject | null>(null);
+  const [selected, setSelected] = useState<{
+    project: PortfolioProject;
+    fallback?: string;
+  } | null>(null);
   const openedFrom = useRef<HTMLElement | null>(null);
   const morphing = useRef(false);
 
   // The card photo and the popup image share one view-transition-name, so the
   // browser morphs one into the other. Names are only set for the duration of
-  // a transition (the popup's comes from the `data-project-morph` rule).
-  function morph(update: () => void, photo: HTMLElement) {
+  // a transition (the popup's comes from the `data-project-morph` rule), and
+  // the page itself is left out so only the photo and popup are captured.
+  function morph(
+    update: () => void,
+    photo: HTMLElement,
+    done?: () => void,
+  ) {
     const root = document.documentElement;
     morphing.current = true;
     root.dataset.projectMorph = "";
@@ -255,6 +274,7 @@ export function ProjectGallery() {
     // A skipped transition still runs `update`; only the animation is lost.
     transition.ready.catch(() => {});
     transition.finished.finally(() => {
+      done?.();
       photo.style.viewTransitionName = "";
       delete root.dataset.projectMorph;
       morphing.current = false;
@@ -265,9 +285,12 @@ export function ProjectGallery() {
     if (morphing.current) return;
     preloadProjectImage(project);
 
+    const cardImage = photo?.querySelector("img");
+    const fallback = cardImage?.complete ? cardImage.currentSrc : undefined;
+
     const show = () => {
       // Commit the new content before the native dialog becomes visible.
-      flushSync(() => setSelected(project));
+      flushSync(() => setSelected({ project, fallback }));
       dialog.current?.showModal();
     };
 
@@ -275,7 +298,10 @@ export function ProjectGallery() {
     if (!photo || !canMorph()) return show();
 
     morphing.current = true;
-    await loadProjectImage(project);
+    await Promise.all([
+      fallback && decodeImage(Object.assign(new window.Image(), { src: fallback })),
+      loadProjectImage(project),
+    ]);
     photo.style.viewTransitionName = "project-photo";
     morph(() => {
       photo.style.viewTransitionName = "";
@@ -289,10 +315,19 @@ export function ProjectGallery() {
     if (!current?.open || morphing.current) return;
     if (!photo || !canMorph()) return current.close();
 
-    morph(() => {
-      current.close();
-      photo.style.viewTransitionName = "project-photo";
-    }, photo);
+    // The dialog stays open (but hidden) through the morph so its backdrop
+    // can fade out live underneath.
+    morph(
+      () => {
+        current.dataset.closing = "";
+        photo.style.viewTransitionName = "project-photo";
+      },
+      photo,
+      () => {
+        current.close();
+        delete current.dataset.closing;
+      },
+    );
   }
 
   return (
@@ -328,11 +363,15 @@ export function ProjectGallery() {
             >
               ×
             </button>
-            <PopupPreview key={selected.id} project={selected} />
+            <PopupPreview
+              key={selected.project.id}
+              project={selected.project}
+              fallback={selected.fallback}
+            />
             <div className="dialog-meta">
-              <p className="eyebrow">{selected.category}</p>
+              <p className="eyebrow">{selected.project.category}</p>
               <div className="project-links">
-                {selected.links.map((link) => (
+                {selected.project.links.map((link) => (
                   <a
                     className="text-link"
                     href={link.href}
@@ -345,8 +384,8 @@ export function ProjectGallery() {
                 ))}
               </div>
             </div>
-            <h2 id="project-dialog-title">{selected.title}</h2>
-            <PopupDescription description={selected.popupDescription} />
+            <h2 id="project-dialog-title">{selected.project.title}</h2>
+            <PopupDescription description={selected.project.popupDescription} />
           </div>
         )}
       </dialog>

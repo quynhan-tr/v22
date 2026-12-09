@@ -65,6 +65,9 @@
   box-shadow: 2px 5px 9px #263e5b12;
   transform: rotate(var(--paper-tilt));
   transition: transform var(--dur-base) var(--ease-out);
+  /* Its own layer, so the hover tilt moves pixels instead of repainting the
+     shadow, stamp mask and photo every frame. */
+  will-change: transform;
 }
 
 .project-paper-label {
@@ -209,6 +212,37 @@
   backdrop-filter: blur(5px);
 }
 
+.project-dialog[open]::backdrop {
+  animation: backdrop-in 320ms ease both;
+}
+
+/* Closing: the popup leaves through the morph while the dialog stays open
+   underneath, hidden, so the backdrop can fade out. */
+.project-dialog[data-closing] {
+  opacity: 0;
+  view-transition-name: none;
+}
+
+.project-dialog[data-closing] .project-preview-large {
+  view-transition-name: none;
+}
+
+.project-dialog[data-closing]::backdrop {
+  animation: backdrop-out 260ms ease-in both;
+}
+
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes backdrop-out {
+  to {
+    opacity: 0;
+  }
+}
+
 .dialog-content {
   padding: 36px;
   position: relative;
@@ -236,14 +270,25 @@
   transition: opacity var(--dur-base) ease;
 }
 
+.project-preview-large .project-image-fallback {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
 /* Card ⇄ popup morph (see ProjectGallery). The photo flies between its card
-   and the popup; the rest of the popup rises in, and the page crossfades
-   underneath to bring in the backdrop. */
-[data-project-morph] .project-dialog {
+   and the popup and the rest of the popup rises in. The page isn't captured:
+   it stays live underneath, where the backdrop fades on its own. */
+:root[data-project-morph] {
+  view-transition-name: none;
+}
+
+[data-project-morph] .project-dialog:not([data-closing]) {
   view-transition-name: project-dialog;
 }
 
-[data-project-morph] .project-dialog .project-preview-large {
+[data-project-morph] .project-dialog:not([data-closing]) .project-preview-large {
   view-transition-name: project-photo;
 }
 
@@ -266,11 +311,6 @@
 
 ::view-transition-old(project-dialog):only-child {
   animation: popup-out 220ms ease-in both;
-}
-
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 320ms;
 }
 
 @keyframes popup-in {
@@ -383,6 +423,11 @@
   .project-preview img,
   .project-paper {
     transition: none;
+  }
+
+  .project-dialog[open]::backdrop,
+  .project-dialog[data-closing]::backdrop {
+    animation: none;
   }
 
   .project-button:hover .project-preview img {

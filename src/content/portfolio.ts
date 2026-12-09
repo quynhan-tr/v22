@@ -1,3 +1,11 @@
+import type { StaticImageData } from "next/image";
+import weDoWonderImage from "@/assets/projects/wedowonder.webp";
+import motionWaveImage from "@/assets/projects/motionWave.webp";
+import notationImage from "@/assets/projects/notation.webp";
+import tedxImage from "@/assets/projects/tedx.webp";
+import estimathonImage from "@/assets/projects/estimathon.webp";
+import speedfriendingImage from "@/assets/projects/speedfriending.webp";
+
 export type ProjectFrameStyle = "stamp" | "record" | "note" | "photo";
 
 type Experience = {
@@ -23,7 +31,7 @@ type ProjectLink = {
 
 type Project = {
   id: string;
-  image: string;
+  image: StaticImageData;
   category: string;
   title: string;
   description: string;
@@ -49,15 +57,15 @@ export const portfolio = {
     { text: "AI and machine learning!", italic: true },
   ],
   experiences: [
-    {
-      company: "Amazon Web Services",
-      team: "Route53",
-      position: "swe intern",
-      term: "summer 2027",
-      logo: "/images/companies/aws.svg",
-      logoScale: 0.9,
-      technologies: ["backend", "networking"],
-    },
+    // {
+    //   company: "Amazon Web Services",
+    //   team: "Route53",
+    //   position: "swe intern",
+    //   term: "summer 2027",
+    //   logo: "/images/companies/aws.svg",
+    //   logoScale: 0.9,
+    //   technologies: ["backend", "networking"],
+    // },
     {
       company: "Verkada",
       team: "Core Command",
@@ -89,7 +97,7 @@ export const portfolio = {
   projects: [
     {
       id: "we-do-wonder",
-      image: "/images/projects/wedowonder.png",
+      image: weDoWonderImage,
       category: "Community / Education",
       title: "We Do Wonder",
       description: "Inspiring change in Vietnam through education and community.",
@@ -104,7 +112,7 @@ export const portfolio = {
     },
     {
       id: "motion-wave",
-      image: "/images/projects/motionWave.png",
+      image: motionWaveImage,
       category: "Music / Machine learning",
       title: "Motion Wave",
       description:
@@ -120,7 +128,7 @@ export const portfolio = {
     },
     {
       id: "notation",
-      image: "/images/projects/notation.png",
+      image: notationImage,
       category: "Tools / Mathematics",
       title: "Notation",
       description: "Turning handwritten mathematics into formal markup.",
@@ -134,7 +142,7 @@ export const portfolio = {
     },
     {
       id: "tedx-uw",
-      image: "/images/projects/tedx.png",
+      image: tedxImage,
       category: "Community / Events",
       title: "TEDx UW",
       description: "Ideas and conversations at the University of Waterloo.",
@@ -149,7 +157,7 @@ export const portfolio = {
     },
     {
       id: "estimathon",
-      image: "/images/projects/estimathon.png",
+      image: estimathonImage,
       category: "UW DSC / Events",
       title: "Estimathon v0",
       description:
@@ -165,7 +173,7 @@ export const portfolio = {
     },
     {
       id: "speedfriending",
-      image: "/images/projects/speedfriending.png",
+      image: speedfriendingImage,
       category: "UW DSC / Events",
       title: "Speedfriending v3",
       description:
